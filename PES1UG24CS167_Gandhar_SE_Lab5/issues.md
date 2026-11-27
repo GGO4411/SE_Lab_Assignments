@@ -1,28 +1,77 @@
-# Static Code Analysis — Issue Log
+# Lab 5 — Static Code Analysis
 
-The line numbers below refer to the **original** `vehicle_service.py` in the assigned repository. The severity column is a practical risk assessment. Rule IDs are likely mappings for common tool versions; run the three tools locally and confirm the exact rule IDs and line numbers printed by your versions before final submission.
+**Name:** Gandhar Gokhale  
+**SRN:** PES1UG24CS167  
+**Application:** Vehicle Service Management System  
+**Tools:** Pylint, Bandit and Flake8
 
-| Priority | Issue | Tool / category | Original line(s) | Why it matters | Fix applied |
-|---|---|---|---:|---|---|
-| High | Shell command constructed from a variable and run with `shell=True` | Bandit security check (commonly B602) | 57–59 | A crafted backup-folder value could alter the shell command and execute unintended commands. | Replaced shell execution with `pathlib.Path` and `shutil.copy2`; path values are no longer interpreted as shell syntax. |
-| High | Hard-coded password-like value | Bandit security check (commonly B105) | 8 | Anyone who can read the repository can read the embedded password, even though it is unused in the demo. | Removed the unused password constant. A future authentication feature should obtain secrets from protected configuration or a secret manager. |
-| Medium | Weak MD5 hash used to create a job-card identifier | Bandit security check (commonly B324) | 40 | MD5 is not appropriate for security-sensitive hashing. The current identifier is not an authentication token, but using a weak hash can imply unsafe practice. | Changed to SHA-256. The shortened value is still only a display identifier, not a security token. |
-| Medium | Mutable default argument `history=[]` | Pylint (commonly W0102) | 11 | The same list is reused across calls that omit the argument, so records can leak from one call to another. | Changed the default to `None` and creates a fresh list inside the function. |
-| Medium | Broad `except Exception` | Pylint (commonly W0718) | 22–27 | It hides unrelated errors and makes defects difficult to diagnose. | Replaced exception handling with an explicit `service_records.get(vehicle_no)` missing-record check. |
-| Medium | Unknown service type silently receives a cost of zero | Manual correctness review | 12 | A typo in a service type could create a plausible-looking but incorrect service record. | Added service-type validation and raises `ValueError` for unknown names. |
-| Low | Non-PEP 8 function names, inconsistent whitespace, and missing docstrings | Pylint / Flake8 (style and documentation checks) | 6–7, 11, 21, 32, 39, 43, 50–59 | Inconsistent names and formatting make code less readable and can trigger style warnings. | Changed function names to `snake_case`, cleaned up spacing, and added module/function docstrings. |
-| Low | Demo runs whenever the module is imported | Design / testability review | 70 | Importing functions from this file unexpectedly runs the demonstration and writes a JSON file. | Wrapped the demo call in `if __name__ == "__main__":`. |
-| Low | Text file is written without an explicit encoding | Portability review | 51 | Default text encoding can vary between systems. | Explicitly uses UTF-8 when reading and writing JSON files. |
+## Objective
 
-## Commands to collect tool evidence
+To improve Python code quality, security and coding style by identifying and rectifying issues using static analysis tools.
 
-Run these from this folder after installing the tools. Keep the three output files and check whether the issues above appear in your exact reports.
+## Identified Issues and Fixes
 
-```bash
-python -m pip install pylint bandit flake8
-python -m pylint vehicle_service.py > pylint_report.txt
-python -m bandit -r vehicle_service.py > bandit_report.txt
-python -m flake8 vehicle_service.py > flake8_report.txt
-```
+The line numbers refer to the original Python program. Bandit severity levels are taken directly from the generated analysis report. Pylint warnings are assigned medium practical priority, while convention and formatting issues are assigned low priority.
 
-The issue descriptions above are based on inspection of the original source; they are not a claim that those commands were executed in this environment. Tool rule IDs and line numbers can differ across releases.
+| Issue ID | Tool | Severity / Priority | Original Line(s) | Description | Fix Applied |
+|---|---|---|---|---|---|
+| B602 | Bandit | High | 61 | Subprocess execution with shell=True creates a command injection risk. | Replaced subprocess execution with pathlib and shutil.copy2(). |
+| B324 | Bandit | High | 39 | Weak MD5 hashing algorithm used for job card IDs. | Replaced MD5 with SHA-256. |
+| W0102 | Pylint | Medium | 12 | Mutable default argument causes unintended sharing of list contents. | Changed default argument to None and initialized the list inside the function. |
+| W0718 | Pylint | Medium | 23 | Broad exception handling may hide unexpected errors. | Replaced the exception handler with an explicit missing-record check. |
+| B105 | Bandit | Low | 8 | Hard-coded password in source code. | Removed the unused password constant. |
+| B404 | Bandit | Low | 3 | Importing subprocess introduces potential security concerns. | Removed the subprocess import and used shutil instead. |
+| W1514 | Pylint | Medium | 50 | File opened without explicitly specifying encoding. | Specified UTF-8 encoding. |
+| C0114 | Pylint | Low | 1 | Missing module docstring. | Added a module-level docstring. |
+| C0116 | Pylint | Low | Multiple | Missing function docstrings. | Added descriptive docstrings to all functions. |
+| C0103 | Pylint | Low | Multiple | Function, variable and argument names violate naming conventions. | Renamed identifiers using snake_case. |
+| E231 | Flake8 | Low | 7 | Missing whitespace after comma. | Corrected dictionary formatting. |
+| E225 | Flake8 | Low | 43 | Missing whitespace around operator. | Added appropriate whitespace. |
+| E302 | Flake8 | Low | 49 | Insufficient blank lines between functions. | Added the required blank lines. |
+| E501 | Flake8 | Low | 77 | Line exceeds the maximum length of 79 characters. | Split long statements and shortened docstrings. |
+
+## Additional Improvements
+
+- Added validation for unknown service types.
+- Added a main guard to prevent unintended execution when importing the module.
+- Simplified total-cost calculation using sum().
+- Improved backup file handling and directory creation.
+
+## Static Analysis Results
+
+| Tool | Before Fixes | After Fixes |
+|---|---|---|
+| Pylint | 4.66/10 | 10.00/10 |
+| Bandit | 4 security findings | 0 findings |
+| Flake8 | 4 style violations | 0 violations |
+
+### Bandit Severity Comparison
+
+| Severity | Before | After |
+|---|---:|---:|
+| High | 2 | 0 |
+| Medium | 0 | 0 |
+| Low | 2 | 0 |
+| Total | 4 | 0 |
+
+## Functional Verification
+
+Both the original and corrected programs were executed successfully.
+
+| Parameter | Original | Corrected |
+|---|---|---|
+| Total for KA01AB1234 | 2300 | 2300 |
+| Total for KA05XY9876 | 2500 | 2500 |
+| Job card ID | 353ee89f | bd2cd41f |
+| Vehicles on file | 3 | 3 |
+| Busiest vehicle | KA01AB1234 | KA01AB1234 |
+
+The change in the job card identifier is expected because MD5 was replaced with SHA-256. All other demonstrated functional outputs remain unchanged.
+
+## Evidence
+
+The reports directory contains the before-and-after static analysis reports. The screenshots directory contains terminal screenshots demonstrating the analysis and verification results.
+
+## Conclusion
+
+The static analysis exercise successfully identified and resolved 14 distinct rule categories across Pylint, Bandit and Flake8. The corrected program achieved a Pylint score of 10.00/10, zero Bandit findings and zero Flake8 violations. The demonstration was executed successfully after the corrections, confirming that its expected functional behaviour was preserved.

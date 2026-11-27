@@ -1,3 +1,4 @@
+
 """Vehicle service management demo with safer record handling."""
 
 import hashlib
@@ -29,7 +30,7 @@ def add_service(vehicle_no, service_type="General", history=None):
 
 
 def cancel_service(vehicle_no, service_type):
-    """Cancel all matching jobs for a vehicle and report whether one was removed."""
+    """Cancel matching jobs and report whether any were removed."""
     jobs = service_records.get(vehicle_no)
     if jobs is None:
         print("No records for", vehicle_no)
@@ -50,7 +51,7 @@ def job_card_id(vehicle_no):
 
 
 def busiest_vehicle():
-    """Return the vehicle with the most jobs, or None when there are no records."""
+    """Return the busiest vehicle, or None if no records exist."""
     best = None
     for vehicle, jobs in service_records.items():
         if best is None or len(jobs) > len(service_records[best]):
@@ -95,7 +96,12 @@ def main():
     print("Job card for KA01AB1234:", job_card_id("KA01AB1234"))
     save_records()
     loaded = load_records()
-    print("Vehicles on file:", len(loaded), "| busiest vehicle:", busiest_vehicle())
+    print(
+        "Vehicles on file:",
+        len(loaded),
+        "| busiest vehicle:",
+        busiest_vehicle()
+    )
 
 
 if __name__ == "__main__":

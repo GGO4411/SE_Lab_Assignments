@@ -1,6 +1,4 @@
-# Reflection — Static Code Analysis
-
-> The assigned repository's README refers to four reflection questions in the lab handout, but the handout itself was not available in the repository. These draft answers cover the usual reflection topics; align the headings to the exact question wording on your handout before submission.
+# Reflection — Static Code Analysisn.
 
 ## 1. What is static code analysis, and why is it useful?
 
